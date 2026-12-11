@@ -20,7 +20,7 @@ public class EnemyShip {
 
                 occupied = false;
 
-                // Check for overlapping ships
+                // Prevent overlapping ships
                 for (int j = 0; j < i; j++) {
 
                     if (ships[j][0] == x &&
@@ -31,7 +31,6 @@ public class EnemyShip {
                     }
                 }
 
-                // Save the position
                 if (!occupied) {
                     ships[i][0] = x;
                     ships[i][1] = y;
@@ -41,8 +40,7 @@ public class EnemyShip {
         }
     }
 
-    // Check whether a ship occupies
-    // the exact scanned square
+    // Check for a direct hit
     public boolean isShipAt(int x, int y) {
 
         for (int i = 0; i < ships.length; i++) {
@@ -57,23 +55,36 @@ public class EnemyShip {
         return false;
     }
 
-    // Count ships inside the 5x5 sonar area
-    public int scan(int x, int y) {
+    // Find the nearest ship inside the 5x5 area
+    public double scan(int x, int y) {
 
-        int detected = 0;
+        double nearestDistance = Double.MAX_VALUE;
 
         for (int i = 0; i < ships.length; i++) {
 
             int shipX = ships[i][0];
             int shipY = ships[i][1];
 
-            if (Math.abs(shipX - x) <= 2 &&
-                Math.abs(shipY - y) <= 2) {
+            int dx = shipX - x;
+            int dy = shipY - y;
 
-                detected++;
+            // Check whether ship is inside the 5x5 area
+            if (Math.abs(dx) <= 2 &&
+                Math.abs(dy) <= 2) {
+
+                // Calculate straight-line distance
+                double distance = Math.sqrt(
+                    Math.pow(dx, 2) +
+                    Math.pow(dy, 2)
+                );
+
+                // Keep the nearest ship
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                }
             }
         }
 
-        return detected;
+        return nearestDistance;
     }
 }
