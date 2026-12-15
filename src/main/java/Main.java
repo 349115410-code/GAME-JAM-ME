@@ -2,12 +2,14 @@
 import zero.ui.Label;
 import zero.ui.Column;
 import zero.App;
+import zero.ui.Button;
 
 public class Main extends App {
 
     @Override
     public void settings() {
         padding(20);
+        size(900, 750);
     }
 
     @Override
@@ -30,10 +32,8 @@ public class Main extends App {
         // Create the enemy ships
         var enemyShip = new EnemyShip();
 
-        // Create the grid
         var grid = new Grid((x, y) -> {
 
-            // Check for a direct hit
             boolean hit = enemyShip.isShipAt(x, y);
 
             if (hit) {
@@ -44,14 +44,11 @@ public class Main extends App {
 
             } else {
 
-                // Get nearest ship distance
                 double distance = enemyShip.scan(x, y);
 
                 if (distance == Double.MAX_VALUE) {
 
-                    System.out.println(
-                        "SONAR: OUT OF RANGE!"
-                    );
+                    System.out.println("SONAR: OUT OF RANGE!");
 
                 } else {
 
@@ -64,6 +61,18 @@ public class Main extends App {
             }
 
             return hit;
+
+        }, enemyShip);
+        
+        var restartButton = new Button("RESTART");
+
+        restartButton.onClick(() -> {
+
+            enemyShip.reset();
+
+            grid.reset();
+
+            System.out.println("NEW GAME STARTED!");
         });
 
         var screen = new Column(10,
@@ -72,7 +81,8 @@ public class Main extends App {
             instructions,
             scans,
             details,
-            grid
+            grid,
+            restartButton
         );
 
         show(screen);

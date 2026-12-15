@@ -6,10 +6,14 @@ public class EnemyShip {
     private int[][] ships = new int[3][2];
 
     public EnemyShip() {
+        reset();
+    }
+
+    // Generate new random ship positions
+    public void reset() {
 
         Random random = new Random();
 
-        // Randomly place 3 enemy ships
         for (int i = 0; i < ships.length; i++) {
 
             boolean occupied;
@@ -20,7 +24,6 @@ public class EnemyShip {
 
                 occupied = false;
 
-                // Prevent overlapping ships
                 for (int j = 0; j < i; j++) {
 
                     if (ships[j][0] == x &&
@@ -68,17 +71,14 @@ public class EnemyShip {
             int dx = shipX - x;
             int dy = shipY - y;
 
-            // Check whether ship is inside the 5x5 area
             if (Math.abs(dx) <= 2 &&
                 Math.abs(dy) <= 2) {
 
-                // Calculate straight-line distance
                 double distance = Math.sqrt(
                     Math.pow(dx, 2) +
                     Math.pow(dy, 2)
                 );
 
-                // Keep the nearest ship
                 if (distance < nearestDistance) {
                     nearestDistance = distance;
                 }
