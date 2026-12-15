@@ -4,6 +4,7 @@ import java.util.Random;
 public class EnemyShip {
 
     private int[][] ships = new int[3][2];
+    private boolean[] destroyed = new boolean[3];
 
     public EnemyShip() {
         reset();
@@ -15,7 +16,8 @@ public class EnemyShip {
         Random random = new Random();
 
         for (int i = 0; i < ships.length; i++) {
-
+            destroyed[i] = false;
+            
             boolean occupied;
 
             do {
@@ -49,8 +51,10 @@ public class EnemyShip {
         for (int i = 0; i < ships.length; i++) {
 
             if (ships[i][0] == x &&
-                ships[i][1] == y) {
+                ships[i][1] == y &&
+                !destroyed[i]) {
 
+                destroyed[i] = true;
                 return true;
             }
         }
@@ -64,6 +68,10 @@ public class EnemyShip {
         double nearestDistance = Double.MAX_VALUE;
 
         for (int i = 0; i < ships.length; i++) {
+
+            if (destroyed[i]) {
+                continue;
+            }
 
             int shipX = ships[i][0];
             int shipY = ships[i][1];
@@ -86,5 +94,19 @@ public class EnemyShip {
         }
 
         return nearestDistance;
+    }
+
+    public boolean hasShipAt(int x, int y) {
+
+        for (int i = 0; i < ships.length; i++) {
+
+            if (ships[i][0] == x &&
+                ships[i][1] == y) {
+
+                return true;
+            }
+        }
+
+        return false;
     }
 }

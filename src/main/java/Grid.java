@@ -141,7 +141,7 @@ public class Grid extends Column {
 
             for (int x = 0; x < 11; x++) {
 
-                if (parts.enemyShip.isShipAt(x, y)) {
+                if (parts.enemyShip.hasShipAt(x, y)) {
 
                     if (!parts.buttons[y][x].getText().equals("X")) {
                         parts.buttons[y][x].setText("S");

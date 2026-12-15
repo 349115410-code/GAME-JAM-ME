@@ -9,7 +9,7 @@ public class Main extends App {
     @Override
     public void settings() {
         padding(20);
-        size(900, 750);
+        size(750, 900);
     }
 
     @Override
