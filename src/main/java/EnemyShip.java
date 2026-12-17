@@ -80,7 +80,8 @@ public class EnemyShip {
             int dy = shipY - y;
 
             if (Math.abs(dx) <= 2 &&
-                Math.abs(dy) <= 2) {
+                Math.abs(dy) <= 2 && 
+                Math.abs(dx) + Math.abs(dy) != 4) {
 
                 double distance = Math.sqrt(
                     Math.pow(dx, 2) +

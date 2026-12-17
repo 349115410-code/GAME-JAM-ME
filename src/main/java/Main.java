@@ -3,40 +3,96 @@ import zero.ui.Label;
 import zero.ui.Column;
 import zero.App;
 import zero.ui.Button;
+import zero.ui.Row;
+import javafx.scene.Node;
+import javafx.scene.control.Labeled;
+
 
 public class Main extends App {
 
     @Override
     public void settings() {
         padding(20);
-        size(750, 900);
+        size(900, 750);
     }
 
     @Override
     public void setup() {
 
+        // =========================
+        // HEADER
+        // =========================
+
         var title = new Label("SONAR: THE HUNT");
-
+        var subtitle = new Label("NAVAL DEFENCE SYSTEM");
         var welcome = new Label("Welcome, Captain!");
-
         var instructions = new Label(
-            "Find the hidden enemy ships using your sonar."
+            "Locate and destroy all 3 enemy ships using your sonar."
         );
 
-        var scans = new Label(
-            "You have 15 scans. Find all 3 enemy ships!"
+        title.fxNode().setStyle(
+            "-fx-text-fill: #36D6E5;" +
+            "-fx-font-size: 32px;" +
+            "-fx-font-weight: bold;"
         );
 
-        var details = new Label("Detects in a 5x5 grid. If a ship is not present, it does not detect.");
+        subtitle.fxNode().setStyle(
+            "-fx-text-fill: #00AFA0;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;"
+        );
 
-        // Create the enemy ships
+        welcome.fxNode().setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 16px;"
+        );
+
+        instructions.fxNode().setStyle(
+            "-fx-text-fill: #91AEBB;" +
+            "-fx-font-size: 13px;"
+        );
+
+        var header = new Column(5,
+            subtitle,
+            title,
+            welcome,
+            instructions
+        );
+
+        header.fxNode().setStyle(
+            "-fx-background-color: #071522;"
+        );
+
+
+        // =========================
+        // ENEMY SHIPS AND GRID
+        // =========================
+
         var enemyShip = new EnemyShip();
 
+        var sonarReadout = new Label(
+            "AWAITING SONAR SCAN..."
+        );
+
+        var statusLabel = new Label(
+            "STATUS: READY"
+        );
+        var scansLabel = new Label(
+            "SCANS REMAINING: 15"
+        );
+
+        var shipsLabel = new Label(
+            "SHIPS DESTROYED: 0/3"
+        );
         var grid = new Grid((x, y) -> {
 
             boolean hit = enemyShip.isShipAt(x, y);
 
             if (hit) {
+
+                sonarReadout.setText(
+                    "DIRECT HIT! ENEMY SHIP DESTROYED!"
+                );
 
                 System.out.println(
                     "DIRECT HIT! ENEMY SHIP DESTROYED!"
@@ -48,9 +104,22 @@ public class Main extends App {
 
                 if (distance == Double.MAX_VALUE) {
 
-                    System.out.println("SONAR: OUT OF RANGE!");
+                    sonarReadout.setText(
+                        "SONAR: NO CONTACT"
+                    );
+
+                    System.out.println(
+                        "SONAR: OUT OF RANGE!"
+                    );
 
                 } else {
+
+                    String result =
+                        "ENEMY DETECTED: " +
+                        String.format("%.2f", distance) +
+                        " SQUARES AWAY";
+
+                    sonarReadout.setText(result);
 
                     System.out.println(
                         "SONAR: ENEMY DETECTED! " +
@@ -62,9 +131,123 @@ public class Main extends App {
 
             return hit;
 
-        }, enemyShip);
-        
-        var restartButton = new Button("RESTART");
+        }, enemyShip, (scans, ships, gameOver, victory) -> {
+
+            scansLabel.setText(
+                "SCANS REMAINING: " + scans
+            );
+
+            shipsLabel.setText(
+                "SHIPS DESTROYED: " + ships + "/3"
+            );
+
+            if (victory) {
+
+                statusLabel.setText("STATUS: VICTORY!");
+
+            } else if (gameOver) {
+
+                statusLabel.setText("STATUS: GAME OVER");
+
+            } else {
+
+                statusLabel.setText("STATUS: ACTIVE");
+            }
+        });
+
+
+        // =========================
+        // MISSION INFORMATION
+        // =========================
+
+        var missionTitle = new Label(
+            "MISSION STATUS"
+        );
+
+        var sonarTitle = new Label(
+            "SONAR READOUT"
+        );
+
+        missionTitle.fxNode().setStyle(
+            "-fx-text-fill: #36D6E5;" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        sonarTitle.fxNode().setStyle(
+            "-fx-text-fill: #36D6E5;" +
+            "-fx-font-size: 15px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        scansLabel.fxNode().setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 16px;"
+        );
+
+        shipsLabel.fxNode().setStyle(
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 16px;"
+        );
+
+        statusLabel.fxNode().setStyle(
+            "-fx-text-fill: #00AFA0;" +
+            "-fx-font-size: 14px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        sonarReadout.fxNode().setStyle(
+            "-fx-text-fill: #91E8F0;" +
+            "-fx-font-size: 13px;"
+        );
+
+        var missionPanel = new Column(15,
+            missionTitle,
+            scansLabel,
+            shipsLabel,
+            statusLabel
+        );
+
+        missionPanel.fxNode().setStyle(
+            "-fx-background-color: #102A3A;" +
+            "-fx-padding: 15px;"
+        );
+
+        var sonarPanel = new Column(10,
+            sonarTitle,
+            sonarReadout
+        );
+
+        sonarPanel.fxNode().setStyle(
+            "-fx-background-color: #102A3A;" +
+            "-fx-padding: 15px;"
+        );
+
+
+        // =========================
+        // MAIN GAME LAYOUT
+        // =========================
+
+        var gameArea = new Row(20,
+            grid,
+            missionPanel
+        );
+
+
+        // =========================
+        // RESTART BUTTON
+        // =========================
+
+        var restartButton = new Button(
+            "RESTART MISSION"
+        );
+
+        restartButton.fxNode().setStyle(
+            "-fx-background-color: #07566A;" +
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 14px;" +
+            "-fx-font-weight: bold;"
+        );
 
         restartButton.onClick(() -> {
 
@@ -72,21 +255,44 @@ public class Main extends App {
 
             grid.reset();
 
+            scansLabel.setText(
+                "SCANS REMAINING: 15"
+            );
+
+            shipsLabel.setText(
+                "SHIPS DESTROYED: 0/3"
+            );
+
+            statusLabel.setText(
+                "STATUS: READY"
+            );
+
+            sonarReadout.setText(
+                "AWAITING SONAR SCAN..."
+            );
+
             System.out.println("NEW GAME STARTED!");
         });
 
-        var screen = new Column(10,
-            title,
-            welcome,
-            instructions,
-            scans,
-            details,
-            grid,
+
+        // =========================
+        // COMPLETE SCREEN
+        // =========================
+
+        var screen = new Column(18,
+            header,
+            gameArea,
+            sonarPanel,
             restartButton
+        );
+
+        screen.fxNode().setStyle(
+            "-fx-background-color: #071522;"
         );
 
         show(screen);
     }
+
 
     public static void main(String[] args) {
         launch(args);

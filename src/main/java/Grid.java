@@ -7,6 +7,15 @@ interface ScanListener {
     boolean onScan(int x, int y);
 }
 
+interface GameUpdateListener {
+    void onUpdate(
+        int scansRemaining,
+        int shipsFound,
+        boolean gameOver,
+        boolean victory
+    );
+}
+
 public class Grid extends Column {
 
     private static final int MAX_SCANS = 15;
@@ -26,24 +35,42 @@ public class Grid extends Column {
         }
     }
 
+    private GridParts parts;
+    private GameUpdateListener updateListener;
+
     public Grid(ScanListener listener, EnemyShip enemyShip) {
-        this(listener, new GridParts(enemyShip));
+        this(listener, enemyShip, null);
     }
 
-    private Grid(ScanListener listener, GridParts parts) {
-        super(5, makeRows(listener, parts));
+    public Grid(
+        ScanListener listener,
+        EnemyShip enemyShip,
+        GameUpdateListener updateListener
+    ) {
+        this(listener, new GridParts(enemyShip), updateListener);
+    }
+
+    private Grid(
+        ScanListener listener,
+        GridParts parts,
+        GameUpdateListener updateListener
+    ) {
+        super(5, makeRows(listener, parts, updateListener));
+
         this.parts = parts;
+        this.updateListener = updateListener;
     }
 
     private static Row[] makeRows(
         ScanListener listener,
-        GridParts parts
+        GridParts parts,
+        GameUpdateListener updateListener
     ) {
 
         Row[] rows = new Row[11];
 
         for (int y = 0; y < 11; y++) {
-            rows[y] = makeRow(y, listener, parts);
+            rows[y] = makeRow(y, listener, parts, updateListener);
         }
 
         return rows;
@@ -52,28 +79,69 @@ public class Grid extends Column {
     private static Row makeRow(
         int y,
         ScanListener listener,
-        GridParts parts
+        GridParts parts,
+        GameUpdateListener updateListener
     ) {
 
         Button[] rowButtons = new Button[11];
 
         for (int x = 0; x < 11; x++) {
-            rowButtons[x] = makeButton(x, y, listener, parts);
+            rowButtons[x] = makeButton(
+                x, y, listener, parts, updateListener
+            );
         }
 
         return new Row(5, rowButtons);
     }
 
+    // =========================
+    // BUTTON STYLING
+    // =========================
+
+    private static void styleButton(Button button, String type) {
+
+        String colour;
+
+        if (type.equals("empty")) {
+            colour = "#12394D";
+        } else if (type.equals("scanned")) {
+            colour = "#087E91";
+        } else if (type.equals("hit")) {
+            colour = "#C62838";
+        } else {
+            colour = "#D97706";
+        }
+
+        button.fxNode().setStyle(
+            "-fx-background-color: " + colour + ";" +
+            "-fx-text-fill: white;" +
+            "-fx-font-size: 13px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-background-radius: 5px;" +
+            "-fx-border-color: #36D6E5;" +
+            "-fx-border-radius: 5px;" +
+            "-fx-border-width: 1px;" +
+            "-fx-opacity: 1.0;"
+        );
+    }
+
+    // =========================
+    // CREATE GRID BUTTON
+    // =========================
+
     private static Button makeButton(
         int x,
         int y,
         ScanListener listener,
-        GridParts parts
+        GridParts parts,
+        GameUpdateListener updateListener
     ) {
 
         Button button = new Button("~");
 
         parts.buttons[y][x] = button;
+
+        styleButton(button, "empty");
 
         button.onClick(() -> {
 
@@ -93,48 +161,66 @@ public class Grid extends Column {
             if (hit) {
 
                 button.setText("X");
+                styleButton(button, "hit");
                 parts.shipsFound++;
 
             } else {
 
                 button.setText("O");
+                styleButton(button, "scanned");
             }
 
             button.setEnabled(false);
+
+            boolean victory = parts.shipsFound >= TOTAL_SHIPS;
+
+            boolean gameOver =
+                victory || parts.scansRemaining <= 0;
+
+            if (gameOver) {
+                gameOver(parts);
+            }
+
+            if (updateListener != null) {
+                updateListener.onUpdate(
+                    parts.scansRemaining,
+                    parts.shipsFound,
+                    gameOver,
+                    victory
+                );
+            }
 
             System.out.println(
                 "Scans remaining: " + parts.scansRemaining
             );
 
-            if (parts.shipsFound >= TOTAL_SHIPS) {
+            if (victory) {
 
                 System.out.println(
                     "VICTORY! YOU FOUND ALL ENEMY SHIPS!"
                 );
 
-                gameOver(parts);
-
-            } else if (parts.scansRemaining <= 0) {
+            } else if (gameOver) {
 
                 System.out.println(
                     "GAME OVER! YOU USED ALL YOUR SCANS!"
                 );
-
-                gameOver(parts);
             }
         });
 
         return button;
     }
 
-    // Handle the end of the game
+    // =========================
+    // GAME OVER
+    // =========================
+
     private static void gameOver(GridParts parts) {
 
         disableAllButtons(parts);
         revealShips(parts);
     }
 
-    // Reveal every hidden enemy ship
     private static void revealShips(GridParts parts) {
 
         for (int y = 0; y < 11; y++) {
@@ -144,14 +230,19 @@ public class Grid extends Column {
                 if (parts.enemyShip.hasShipAt(x, y)) {
 
                     if (!parts.buttons[y][x].getText().equals("X")) {
+
                         parts.buttons[y][x].setText("S");
+
+                        styleButton(
+                            parts.buttons[y][x],
+                            "revealed"
+                        );
                     }
                 }
             }
         }
     }
 
-    // Disable every grid button
     private static void disableAllButtons(GridParts parts) {
 
         for (int y = 0; y < 11; y++) {
@@ -163,17 +254,11 @@ public class Grid extends Column {
         }
     }
 
-    // Reset the entire grid for a new game
+    // =========================
+    // RESET
+    // =========================
+
     public void reset() {
-
-        // Reset game counters
-        // GridParts is stored in the constructor below.
-        resetGrid();
-    }
-
-    private GridParts parts;
-
-    private void resetGrid() {
 
         parts.scansRemaining = MAX_SCANS;
         parts.shipsFound = 0;
@@ -182,9 +267,21 @@ public class Grid extends Column {
 
             for (int x = 0; x < 11; x++) {
 
-                parts.buttons[y][x].setText("~");
-                parts.buttons[y][x].setEnabled(true);
+                Button button = parts.buttons[y][x];
+
+                button.setText("~");
+                styleButton(button, "empty");
+                button.setEnabled(true);
             }
+        }
+
+        if (updateListener != null) {
+            updateListener.onUpdate(
+                MAX_SCANS,
+                0,
+                false,
+                false
+            );
         }
     }
 }
