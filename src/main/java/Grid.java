@@ -118,9 +118,9 @@ public class Grid extends Column {
             "-fx-font-size: 13px;" +
             "-fx-font-weight: bold;" +
             "-fx-background-radius: 5px;" +
-            "-fx-border-color: #36D6E5;" +
+            "-fx-border-color: " + colour + ";" +
             "-fx-border-radius: 5px;" +
-            "-fx-border-width: 1px;" +
+            "-fx-border-width: 2px;" +
             "-fx-opacity: 1.0;"
         );
     }
@@ -159,13 +159,11 @@ public class Grid extends Column {
             }
 
             if (hit) {
-
                 button.setText("X");
                 styleButton(button, "hit");
                 parts.shipsFound++;
 
             } else {
-
                 button.setText("O");
                 styleButton(button, "scanned");
             }

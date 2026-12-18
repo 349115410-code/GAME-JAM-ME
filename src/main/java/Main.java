@@ -6,7 +6,7 @@ import zero.ui.Button;
 import zero.ui.Row;
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
-
+import zero.Sound;
 
 public class Main extends App {
 
@@ -29,7 +29,7 @@ public class Main extends App {
         var instructions = new Label(
             "Locate and destroy all 3 enemy ships using your sonar."
         );
-
+        
         title.fxNode().setStyle(
             "-fx-text-fill: #36D6E5;" +
             "-fx-font-size: 32px;" +
@@ -69,26 +69,31 @@ public class Main extends App {
         // =========================
 
         var enemyShip = new EnemyShip();
+        var sonarSound = loadSound("/SonarAudio/Sonar-audio.wav");
+        var hitSound = loadSound("/SonarAudio/Hit-audio.wav");
+        sonarSound.setVolume(0);
+        hitSound.setVolume(0);
+        sonarSound.play();
+        hitSound.play();
+        sonarSound.setVolume(1);
+        hitSound.setVolume(1);
 
-        var sonarReadout = new Label(
-            "AWAITING SONAR SCAN..."
-        );
+        var sonarReadout = new Label("AWAITING SONAR SCAN...");
 
-        var statusLabel = new Label(
-            "STATUS: READY"
-        );
-        var scansLabel = new Label(
-            "SCANS REMAINING: 15"
-        );
+        var statusLabel = new Label("STATUS: READY");
 
-        var shipsLabel = new Label(
-            "SHIPS DESTROYED: 0/3"
-        );
+        var scansTitle = new Label("SCANS REMAINING");
+        var scansLabel = new Label("15");
+
+        var shipsTitle = new Label("SHIPS DESTROYED");
+        var shipsLabel = new Label("0/3");
+
         var grid = new Grid((x, y) -> {
 
             boolean hit = enemyShip.isShipAt(x, y);
 
             if (hit) {
+                hitSound.play();
 
                 sonarReadout.setText(
                     "DIRECT HIT! ENEMY SHIP DESTROYED!"
@@ -99,7 +104,7 @@ public class Main extends App {
                 );
 
             } else {
-
+                sonarSound.play();
                 double distance = enemyShip.scan(x, y);
 
                 if (distance == Double.MAX_VALUE) {
@@ -134,12 +139,13 @@ public class Main extends App {
         }, enemyShip, (scans, ships, gameOver, victory) -> {
 
             scansLabel.setText(
-                "SCANS REMAINING: " + scans
+                String.valueOf(scans)
             );
 
             shipsLabel.setText(
-                "SHIPS DESTROYED: " + ships + "/3"
+                ships + "/3"
             );
+
 
             if (victory) {
 
@@ -180,14 +186,28 @@ public class Main extends App {
             "-fx-font-weight: bold;"
         );
 
+        scansTitle.fxNode().setStyle(
+            "-fx-text-fill: #91AEBB;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;"
+        );
+
         scansLabel.fxNode().setStyle(
             "-fx-text-fill: white;" +
-            "-fx-font-size: 16px;"
+            "-fx-font-size: 30px;" +
+            "-fx-font-weight: bold;"
+        );
+
+        shipsTitle.fxNode().setStyle(
+            "-fx-text-fill: #91AEBB;" +
+            "-fx-font-size: 12px;" +
+            "-fx-font-weight: bold;"
         );
 
         shipsLabel.fxNode().setStyle(
             "-fx-text-fill: white;" +
-            "-fx-font-size: 16px;"
+            "-fx-font-size: 30px;" +
+            "-fx-font-weight: bold;"
         );
 
         statusLabel.fxNode().setStyle(
@@ -201,10 +221,15 @@ public class Main extends App {
             "-fx-font-size: 13px;"
         );
 
-        var missionPanel = new Column(15,
+        var missionPanel = new Column(12,
             missionTitle,
+
+            scansTitle,
             scansLabel,
+
+            shipsTitle,
             shipsLabel,
+
             statusLabel
         );
 
@@ -212,6 +237,7 @@ public class Main extends App {
             "-fx-background-color: #102A3A;" +
             "-fx-padding: 15px;"
         );
+
 
         var sonarPanel = new Column(10,
             sonarTitle,
@@ -256,11 +282,11 @@ public class Main extends App {
             grid.reset();
 
             scansLabel.setText(
-                "SCANS REMAINING: 15"
+                "15"
             );
 
             shipsLabel.setText(
-                "SHIPS DESTROYED: 0/3"
+                "0/3"
             );
 
             statusLabel.setText(
